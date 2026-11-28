@@ -32,23 +32,21 @@ pipeline {
         }
     }
 
-    post {
-        always {
-            script {
-                def message = currentBuild.currentResult == 'SUCCESS' ?
-                    "✅ Build completed: ${env.JOB_NAME} #${env.BUILD_NUMBER}" :
-                    "❌ Build failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
+post {
+    always {
+        script {
+            def message = currentBuild.currentResult == 'SUCCESS' ?
+                "✅ Build completed: ${env.JOB_NAME} #${env.BUILD_NUMBER}" :
+                "❌ Build failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
 
-                withEnv(["BUILD_MESSAGE=${message}"]) {
-                    sh '''
-                        set +x
-                        curl --fail -sS -X POST \
-                          "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-                          --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-                          --data-urlencode "text=${BUILD_MESSAGE}" \
-                          -o /dev/null
-                    '''
-                }
+            withEnv(["BUILD_MESSAGE=${message}"]) {
+                sh '''
+                    set +x
+                    curl --fail-with-body -sS -X POST \
+                      "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+                      --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+                      --data-urlencode "text=${BUILD_MESSAGE}"
+                '''
             }
         }
     }
